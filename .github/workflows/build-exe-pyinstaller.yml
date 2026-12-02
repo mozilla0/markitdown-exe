@@ -1,0 +1,38 @@
+name: Build markitdown.exe (PyInstaller)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Abhängigkeiten installieren
+        run: |
+          python -m pip install --upgrade pip
+          pip install "markitdown[all]" pyinstaller
+
+      - name: EXE bauen
+        run: >
+          pyinstaller --onefile --name markitdown
+          --collect-all magika
+          --collect-all markitdown
+          --collect-data pdfminer
+          --copy-metadata markitdown
+          launcher.py
+
+      - name: Smoke-Test
+        run: .\dist\markitdown.exe --help
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: markitdown-windows-pyinstaller
+          path: dist/markitdown.exe
